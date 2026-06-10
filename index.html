@@ -1,0 +1,131 @@
+<script>
+
+const teams = [
+"Real Madrid",
+"Barcelona",
+"Manchester City",
+"Liverpool",
+"PSG",
+"Bayern",
+"Juventus",
+"Arsenal"
+];
+
+let cards = [];
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let moves = 0;
+let matches = 0;
+
+// 🔐 NUEVO: intentos de código
+let intentosCodigo = 0;
+
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        let j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+}
+
+function startGame(){
+
+    const board = document.getElementById("board");
+
+    board.innerHTML="";
+
+    cards = [...teams,...teams];
+
+    shuffle(cards);
+
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+    moves = 0;
+    matches = 0;
+
+    document.getElementById("moves").textContent =
+    "Movimientos: 0";
+
+    cards.forEach(team=>{
+
+        const card = document.createElement("div");
+
+        card.classList.add("card","hidden");
+
+        card.dataset.team = team;
+
+        card.textContent = team;
+
+        card.addEventListener("click",flipCard);
+
+        board.appendChild(card);
+    });
+}
+
+function checkMatch(){
+
+    const isMatch =
+    firstCard.dataset.team === secondCard.dataset.team;
+
+    if(isMatch){
+
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+
+        matches++;
+
+        resetTurn();
+
+        if(matches === teams.length){
+
+            setTimeout(()=>{
+
+                const codigo = prompt(
+                    "🏆 ¡Ganaste!\n\nIngresa el código de acceso para continuar:"
+                );
+
+                if(codigo === "250"){
+                    alert("✅ Código correcto. Acceso concedido.");
+                    window.location.href = "juego2.html";
+                }else{
+
+                    // ❌ SUMA INTENTOS
+                    intentosCodigo++;
+
+                    alert("❌ Código incorrecto. Intento " + intentosCodigo + " de 3");
+
+                    // 🚨 SI FALLA 3 VECES
+                    if(intentosCodigo >= 3){
+                        alert("🚨 Acceso bloqueado");
+                        window.location.href = "https://www.gob.mx";
+                    }
+                }
+
+            },300);
+        }
+
+    }else{
+
+        lockBoard = true;
+
+        setTimeout(()=>{
+
+            firstCard.classList.add("hidden");
+            secondCard.classList.add("hidden");
+
+            resetTurn();
+
+        },1000);
+    }
+}
+
+function resetTurn(){
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+}
+
+startGame();
+
+</script>
